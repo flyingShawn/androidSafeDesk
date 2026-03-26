@@ -1,0 +1,187 @@
+package com.grampus.hualauncherkai.island.console.apps;
+
+import android.app.Activity;
+import android.content.Intent;
+import android.content.ServiceConnection;
+import android.os.Bundle;
+import android.util.Log;
+import android.view.LayoutInflater;
+import android.view.Menu;
+import android.view.MenuInflater;
+import android.view.MenuItem;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.SearchView;
+
+import androidx.annotation.Nullable;
+import androidx.fragment.app.Fragment;
+import androidx.fragment.app.FragmentActivity;
+import androidx.lifecycle.ViewModelProvider;
+
+import com.grampus.hualauncherkai.common.app.AppListProvider;
+import com.grampus.hualauncherkai.island.TempDebug;
+import com.grampus.hualauncherkai.island.data.IslandAppInfo;
+import com.grampus.hualauncherkai.island.data.IslandAppListProvider;
+import com.grampus.hualauncherkai.island.featured.FeaturedListViewModel;
+import com.grampus.hualauncherkai.island.guide.UserGuide;
+import com.grampus.hualauncherkai.island.mobile.BuildConfig;
+import com.grampus.hualauncherkai.island.mobile.R;
+import com.grampus.hualauncherkai.island.mobile.databinding.AppListBinding;
+import com.grampus.hualauncherkai.island.model.AppListViewModel;
+import com.grampus.hualauncherkai.island.model.MainViewModel;
+import com.grampus.hualauncherkai.island.settings.SettingsActivity;
+
+import java.util.Collection;
+
+import javax.annotation.ParametersAreNonnullByDefault;
+
+/** The main UI - App list */
+@ParametersAreNonnullByDefault
+public class AppListFragment extends Fragment {
+
+	@Override public void onCreate(final @Nullable Bundle savedInstanceState) {
+		super.onCreate(savedInstanceState);
+		setRetainInstance(true);	// To keep view-model (by keeping the view-model provider)
+		setHasOptionsMenu(true);
+		final Activity activity = requireActivity();
+		final ViewModelProvider provider = new ViewModelProvider(this, getDefaultViewModelProviderFactory());
+		final AppListViewModel vm = mViewModel = provider.get("MainViewModel", MainViewModel.class);
+		vm.mFeatured = provider.get(FeaturedListViewModel.class);
+		mUserGuide = UserGuide.initializeIfNeeded(activity, this, vm);
+
+		IslandAppListProvider.getInstance(activity).registerObserver(mAppChangeObserver);
+		vm.mFeatured.visible.observe(this, visible -> invalidateOptionsMenu());
+		vm.mSelection.observe(this, s -> {
+			invalidateOptionsMenu();
+			mViewModel.updateActions(mBinding.toolbar.getMenu(), mUserGuide == null || mUserGuide.isCloneTipHidden());
+		});
+		vm.getFilterIncludeHiddenSystemApps().observe(this, filter -> mViewModel.updateAppList("filter_hidden_changed"));
+		vm.getFilterCanQueryAllPackages().observe(this, filter -> mViewModel.updateAppList("filter_query_all_changed"));
+		vm.getFilterCanManageExternalStorage().observe(this, filter -> mViewModel.updateAppList("filter_manage_storage_changed"));
+		vm.getFilterText().observe(this, text -> mViewModel.updateAppList("search_changed"));
+	}
+
+	@Override public void onResume() {
+		super.onResume();
+		if (mViewModel.mFeatured.visible.getValue()) mViewModel.mFeatured.update(requireActivity());
+	}
+
+	@Override public void onStop() {
+		super.onStop();
+		mViewModel.clearSelection();
+	}
+
+	@Override public void onDestroy() {
+		IslandAppListProvider.getInstance(requireActivity()).unregisterObserver(mAppChangeObserver);
+		super.onDestroy();
+	}
+
+	AppListProvider.PackageChangeObserver<IslandAppInfo> mAppChangeObserver = new AppListProvider.PackageChangeObserver<IslandAppInfo>() {
+
+		@Override public void onPackageUpdate(final Collection<IslandAppInfo> apps) {
+			Log.i(TAG, "Package updated: " + apps);
+			mViewModel.onPackagesUpdate(apps, mBinding.toolbar.getMenu());
+// TODO
+//			Snackbars.make(mBinding.getRoot(), getString(R.string.dialog_add_shortcut, app.getLabel()),
+//					Snackbars.withAction(android.R.string.ok, v -> AppLaunchShortcut.createOnLauncher(activity, pkg))).show();
+			invalidateOptionsMenu();
+		}
+
+		@Override public void onPackageRemoved(final Collection<IslandAppInfo> apps) {
+			Log.i(TAG, "Package removed: " + apps);
+			mViewModel.onPackagesRemoved(apps, mBinding.toolbar.getMenu());
+			invalidateOptionsMenu();
+		}
+	};
+
+	private void invalidateOptionsMenu() {
+		final Activity activity = getActivity();
+		if (activity != null) activity.invalidateOptionsMenu();
+	}
+
+	@Nullable @Override public View onCreateView(final LayoutInflater inflater, final @Nullable ViewGroup container, final @Nullable Bundle saved_state) {
+		final FragmentActivity activity = requireActivity();
+		mBinding = AppListBinding.inflate(inflater, container, false);
+		mBinding.setApps(mViewModel);
+		mBinding.setFeatured(mViewModel.mFeatured);
+		mBinding.setGuide(mUserGuide);
+		mBinding.setLifecycleOwner(this);
+		AppExtraInfo.bind(mBinding.extras, mViewModel.mSelection);
+		activity.setActionBar(mBinding.actionbar);	// Must before attach
+		mViewModel.initializeTabs(activity, mBinding.tabs);
+
+		mBinding.executePendingBindings();		// This ensures all view state being fully restored
+		return mBinding.getRoot();
+	}
+
+	@Override public void onDestroyView() {
+		if (mIslandManagerConnection != null) {
+			final Activity activity = getActivity();
+			if (activity != null) activity.unbindService(mIslandManagerConnection);
+			mIslandManagerConnection = null;
+		}
+		super.onDestroyView();
+	}
+
+	@Override public void onCreateOptionsMenu(final Menu menu, final MenuInflater inflater) {
+		inflater.inflate(R.menu.main_actions, menu);
+		menu.findItem(R.id.menu_search).setOnActionExpandListener(mOnActionExpandListener);
+	}
+
+	@Override public void onPrepareOptionsMenu(final Menu menu) {
+		final boolean not_featured_tab = ! mViewModel.mFeatured.visible.getValue();
+		final MenuItem.OnMenuItemClickListener tip = mUserGuide == null ? null : mUserGuide.getAvailableTip();
+		menu.findItem(R.id.menu_tip).setVisible(not_featured_tab && tip != null).setOnMenuItemClickListener(tip);
+		menu.findItem(R.id.menu_search).setVisible(not_featured_tab);
+		menu.findItem(R.id.menu_filter).setVisible(not_featured_tab && ! mViewModel.mIsPolicyListTab.getValue());
+		if (BuildConfig.DEBUG) menu.findItem(R.id.menu_test).setVisible(true);
+	}
+
+	private final MenuItem.OnActionExpandListener mOnActionExpandListener = new MenuItem.OnActionExpandListener() {
+
+		@Override public boolean onMenuItemActionExpand(final MenuItem item) {
+			final View action_view = item.getActionView();
+			if (action_view instanceof SearchView) {
+				final SearchView search_view = ((SearchView) action_view);
+				search_view.setOnSearchClickListener(v -> mViewModel.onSearchClick((SearchView) v));
+				search_view.setOnCloseListener(() -> mViewModel.onSearchViewClose());
+				search_view.setOnQueryTextListener(new SearchView.OnQueryTextListener() {
+					@Override public boolean onQueryTextChange(final String text) {
+						return mViewModel.onQueryTextChange(text);
+					}
+					@Override public boolean onQueryTextSubmit(final String query) {
+						mViewModel.onQueryTextSubmit(query);
+						item.collapseActionView();
+						return true;
+					}
+				});
+			}
+			return true;
+		}
+
+		@Override public boolean onMenuItemActionCollapse(final MenuItem item) {
+			final View action_view = item.getActionView();
+			if (action_view instanceof SearchView) ((SearchView) action_view).setOnQueryTextListener(null);		// Prevent onQueryTextChange("") from invoked
+			return true;
+		}
+	};
+
+	@Override public boolean onOptionsItemSelected(final MenuItem item) {
+		final int id = item.getItemId();
+		if (id == R.id.menu_filter) mViewModel.mChipsVisible.setValue(! mViewModel.mChipsVisible.getValue());
+		if (id == R.id.menu_settings) startActivity(new Intent(requireActivity(), SettingsActivity.class));
+		else if (id == R.id.menu_test) TempDebug.run(requireActivity());
+		else return super.onOptionsItemSelected(item);
+		return true;
+	}
+
+	/** Mandatory empty constructor for the fragment manager to instantiate the fragment (e.g. upon screen orientation changes). */
+	public AppListFragment() {}
+
+	private AppListBinding mBinding;
+	private MainViewModel mViewModel;
+	private @Nullable UserGuide mUserGuide;
+	private ServiceConnection mIslandManagerConnection;
+
+	private static final String TAG = "Island.ALF";
+}

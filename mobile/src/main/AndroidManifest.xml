@@ -1,0 +1,160 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools" >
+
+    <uses-feature android:name="android.software.device_admin" android:required="true" />
+    <uses-feature android:name="android.software.managed_users" android:required="true" />
+
+    <uses-permission android:name="com.android.launcher.permission.INSTALL_SHORTCUT" />   <!-- AppLaunchShortcut -->
+    <uses-permission android:name="com.android.launcher.permission.UNINSTALL_SHORTCUT" /> <!-- AppLaunchShortcut -->
+    <uses-permission android:name="android.permission.INTERNET" /> <!-- Firebase -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <uses-permission android:name="android.permission.INTERACT_ACROSS_USERS" tools:ignore="ProtectedPermissions" /> <!-- IslandFiles -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" tools:ignore="ProtectedPermissions" />
+    <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" tools:ignore="ProtectedPermissions" /> <!-- Not yet used -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" /> <!-- UninstallHelper.UninstallReceiver -->
+    <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" /> <!-- Required to start ACTION_UNINSTALL_PACKAGE since Android P -->
+
+    <application android:label="Island - Mobile"
+                 android:icon="@mipmap/ic_launcher"
+                 android:roundIcon="@mipmap/ic_launcher_round"
+                 android:supportsRtl="true"
+                 android:theme="@style/AppTheme.NoActionBar"
+                 tools:ignore="AllowBackup,GoogleAppIndexingWarning">
+
+        <meta-data android:name="android.max_aspect" android:value="2.1" />
+        <!-- <meta-data android:name="com.google.android.actions" android:resource="@xml/actions" /> -->
+
+        <!-- windowSoftInputMode="adjustPan" to avoid bottom-sheet hanging in the center of screen when search is finished and IME panel is closed. -->
+        <activity android:name="com.grampus.hualauncherkai.island.MainActivity" android:windowSoftInputMode="adjustPan"
+            android:exported="true" android:directBootAware="true" android:theme="@style/AppTheme.NoActionBar">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+<!--                <category android:name="android.intent.category.LAUNCHER" />-->
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <intent-filter android:priority="-1"> <!-- Used by IslandProvisioning to launch this activity from Island after successful provisioning -->
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="com.grampus.hualauncherkai.island.category.PARENT_PROFILE" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEARCH" />
+                <category android:name="android.intent.category.DEFAULT"/>
+            </intent-filter>
+            <meta-data android:name="android.app.searchable" android:resource="@xml/searchable"/>
+        </activity>
+
+        <activity android:name="com.grampus.hualauncherkai.island.shortcut.IslandAppShortcut$ShortcutLauncher"
+            android:hardwareAccelerated="false"
+            android:resumeWhilePausing="true"
+            android:excludeFromRecents="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar"
+            android:clearTaskOnLaunch="true"
+            android:taskAffinity=":shortcut"
+            android:exported="true"
+            android:launchMode="singleTask" > <!-- Most important attribute: launchMode="singleTask" -->
+            <intent-filter>
+                <action android:name="com.grampus.hualauncherkai.island.action.LAUNCH_APP" />
+<!--                <category android:name="android.intent.category.LAUNCHER" />-->
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="package" />
+                <data android:scheme="android-app" /> <!-- deprecated, to be removed -->
+                <data android:scheme="app" />
+            </intent-filter>
+        </activity>
+
+        <!--<activity android:name="android.__dummy__" android:exported="true" android:icon="@mipmap/ic_dummy" />-->
+
+        <service android:name="com.grampus.hualauncherkai.island.shortcut.IslandAppShortcut$ShortcutSyncService"
+                 android:exported="false" android:enabled="@bool/since_api_26" tools:targetApi="26">
+            <intent-filter>
+                <action android:name="com.grampus.hualauncherkai.island.PersistentService" />
+            </intent-filter>
+        </service>
+
+        <receiver android:name="com.grampus.hualauncherkai.island.shortcut.ShortcutsUpdater" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.PACKAGE_FULLY_REMOVED" />
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MANAGED_PROFILE_REMOVED" /> <!-- Registered receiver only, delegate by DeviceAdminReceiver -->
+            </intent-filter>
+        </receiver>
+
+        <activity android:name="com.grampus.hualauncherkai.island.setup.SetupActivity" android:theme="@style/SetupTheme" />
+
+        <activity android:name="com.grampus.hualauncherkai.island.action.FeatureActionActivity" android:theme="@android:style/Theme.Translucent.NoTitleBar"
+                  android:excludeFromRecents="true" android:exported="true">
+            <intent-filter> <!-- Deep-link for App Actions -->
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="island" android:host="feature" />
+            </intent-filter>
+        </activity>
+
+        <provider android:authorities="${applicationId}.apps"
+                  android:name="com.grampus.hualauncherkai.island.data.IslandAppListProvider"
+                  android:exported="false"
+                  android:multiprocess="true" />
+
+        <receiver android:name="com.grampus.hualauncherkai.island.adb.ProfileRestrictionsSync" android:directBootAware="true" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.LOCKED_BOOT_COMPLETED" />
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+
+        <receiver android:name="com.grampus.hualauncherkai.island.settings.IslandSettingsActivity$Enabler" android:exported="false"> <!-- Enable IslandSettingsActivity then disable self -->
+            <intent-filter>
+                <action android:name="android.intent.action.USER_INITIALIZE" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
+        <receiver android:name="com.grampus.hualauncherkai.island.IslandNameManager$NameInitializer"
+                  android:exported="false" android:directBootAware="true">
+            <intent-filter>
+                <action android:name="android.intent.action.USER_INITIALIZE" />
+            </intent-filter>
+        </receiver>
+
+        <activity android:name="com.grampus.hualauncherkai.island.settings.SettingsActivity"
+                  android:label="@string/settings_title"
+                  android:theme="@style/AppTheme.Settings"
+                  android:parentActivityName="com.grampus.hualauncherkai.island.MainActivity" />
+
+        <activity android:name="com.grampus.hualauncherkai.island.settings.IslandSettingsActivity"
+                  android:directBootAware="true"
+                  android:label="@string/label_activity_island_settings"
+                  android:theme="@style/AppTheme.Settings"
+                  android:exported="true"
+                  android:enabled="false"> <!-- Enabled explicitly by IslandSettingsActivity$Enabler, "directBootAware" to receive PendingIntentShuttle in user-locked state -->
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="com.grampus.hualauncherkai.island.category.MANAGED_PROFILE" />
+            </intent-filter>
+        </activity>
+
+        <receiver android:name="com.grampus.hualauncherkai.island.settings.AppOpsPermissionsUnlock" android:directBootAware="true" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.LOCKED_BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+
+        <service android:name="com.grampus.hualauncherkai.island.controller.PrivilegedRemoteWorker" />
+
+        <provider android:name="com.grampus.hualauncherkai.shizuku.NonRootShizukuProvider"
+                  android:authorities="${applicationId}.shizuku"
+                  android:multiprocess="false"
+                  android:exported="true"
+                  android:permission="android.permission.INTERACT_ACROSS_USERS_FULL" /> <!-- "INTERACT_ACROSS_USERS_FULL" to protect this provider from being accessed by normal apps -->
+
+    </application>
+
+</manifest>

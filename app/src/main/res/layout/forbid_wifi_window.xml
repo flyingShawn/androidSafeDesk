@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:orientation="vertical"
+    android:id="@+id/layout_warn"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:gravity="center"
+    android:background="@color/white">
+
+    <LinearLayout
+        android:layout_width="125dp"
+        android:layout_height="50dp"
+        android:weightSum="1"
+        android:orientation="horizontal">
+        <ImageView
+            android:layout_marginTop="5dp"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:scaleType="centerCrop"
+            android:src="@drawable/ic_launcher" />
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_centerInParent="true"
+            android:textColor="@color/black"
+            android:gravity="center"
+            android:text="警告"
+            android:textSize="35dp"
+            />
+
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:layout_marginBottom="30dp">
+<!--
+        <TextView
+            android:layout_marginTop="50dp"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_centerInParent="true"
+            android:textColor="@color/text_color_red"
+            android:gravity="center"
+            android:text="当前WIFI不在白名单中\n可用WIFI白名单，如下:"
+            android:lines="2"
+            android:textSize="22sp"
+            />
+-->
+        <!--            android:maxEms="10"-->
+        <TextView
+            android:layout_marginTop="50dp"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_centerInParent="true"
+            android:textColor="@color/text_color_red"
+            android:gravity="left"
+            android:text="只允许连接以下网络访问院内网"
+            android:ellipsize="end"
+            android:textSize="22sp"
+            />
+
+    <!-- android:text="请连接正确的WIFI"-->
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" >
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_centerInParent="true"
+                android:textColor="@color/text_color_red"
+                android:gravity="center"
+                android:text="WIFI名称:"
+                android:ellipsize="end"
+                android:textSize="22sp"
+                />
+            <LinearLayout
+                android:id="@+id/ll_wifiList"
+                android:layout_width="fill_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="9dp"
+                android:orientation="vertical"
+                android:scrollbars="vertical"
+                />
+        </LinearLayout>
+
+        <TextView
+            android:layout_marginTop="5dp"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_centerInParent="true"
+            android:textColor="@color/text_color_red"
+            android:layout_gravity="center"
+            android:gravity="center"
+            android:text="请重新设回！"
+            android:ellipsize="end"
+            android:textSize="22sp"
+            />
+
+    </LinearLayout>
+    <Button
+        android:id="@+id/id_setting_wifi"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/setting_wifi"
+        android:textColor="@color/black"
+        android:textSize="20sp"
+        />
+
+</LinearLayout>

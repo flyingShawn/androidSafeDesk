@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
+    android:accessibilityEventTypes="typeWindowsChanged"
+    android:accessibilityFeedbackType="feedbackGeneric"
+    android:accessibilityFlags="flagReportViewIds|flagRetrieveInteractiveWindows"
+    android:canPerformGestures="true"
+    android:canRequestFilterKeyEvents="true"
+    android:canRetrieveWindowContent="true"
+    android:description="@string/a11y_desc"
+    android:notificationTimeout="200" />
+<!--神州视瀚的电视机安卓8，鼠标控制某些界面不能点击，经排查，canPerformGestures="false"就好了,但是远程控制还能用，很神奇，正常不能去掉，影响远程控制。-->
+<!--华为matepad 蓝牙键盘，开启这个辅助功能后，按下一个键响应多次，去掉了flagRequestFilterKeyEvents可以了 typeViewScrolled 最没用的-->
+    <!--    android:accessibilityEventTypes="typeAnnouncement" -->
+<!--    android:accessibilityEventTypes="typeAllMask"-->
+<!--    android:accessibilityFeedbackType="feedbackGeneric"-->
+<!--    android:accessibilityFlags="flagReportViewIds|flagRetrieveInteractiveWindows|flagRequestFilterKeyEvents"-->
+<!--    android:canPerformGestures="true"-->
+<!--    android:canRequestFilterKeyEvents="true"-->
+<!--    android:canRetrieveWindowContent="true"-->
+<!--    android:description="@string/a11y_desc"-->
+<!--    android:notificationTimeout="100" />-->
+
+<!--    android:accessibilityEventTypes="typeAllMask"-->
+<!--    android:accessibilityFeedbackType="feedbackSpoken"-->
+<!--    android:accessibilityFlags="flagDefault"-->
+<!--    android:canPerformGestures="false"-->
+<!--    android:canRequestFilterKeyEvents="false"-->
+<!--    android:canRetrieveWindowContent="false"-->
+<!--    android:description="@string/a11y_desc"-->
+<!--    android:notificationTimeout="2000" />-->

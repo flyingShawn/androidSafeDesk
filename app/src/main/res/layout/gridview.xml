@@ -1,0 +1,202 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/activity_main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    tools:context="com.grampus.hualauncherkai.UI.MainActivity">
+
+    <!--<com.grampus.hualauncher.Tools.DigitalClock
+        android:id="@+id/analogClock"
+        android:layout_alignParentLeft="true"
+        android:layout_marginLeft="20dp"
+        style="@style/textXi"
+        android:layout_alignParentTop="true"
+        android:textColor="#fff"
+        android:layout_marginBottom="57dp"
+        android:textSize="50dp" />-->
+    <LinearLayout
+        android:id="@+id/ly_analogClock"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="right"
+        android:orientation="vertical"
+        android:padding="20dp">
+
+        <TextView
+            android:id="@+id/tv_date"
+            android:layout_width="wrap_content"
+            android:layout_height="20sp"
+            android:text="2017-01-01 星期一"
+            android:textColor="@color/text_color_custom"
+            android:textSize="16sp" />
+
+        <TextView
+            android:id="@+id/tv_time"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="20:17"
+            android:textColor="@color/text_color_custom"
+            android:textSize="60sp" />
+
+        <RelativeLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <!--            <TextView-->
+            <!--                android:id="@+id/tv_user"-->
+            <!--                android:layout_width="wrap_content"-->
+            <!--                android:layout_height="wrap_content"-->
+            <!--                android:gravity="bottom"-->
+            <!--                android:text=" 部门用户 "-->
+            <!--                android:textColor="@color/text_color_custom"-->
+            <!--                android:textSize="16sp"-->
+            <!--                android:layout_alignTop="@id/ll_info"/>-->
+
+            <TextView
+                android:id="@+id/tv_reflash"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_alignBottom="@id/ll_info"
+                android:layout_gravity="left|bottom"
+                android:background="@drawable/bg_white_circle1"
+                android:gravity="bottom"
+                android:text=" 刷新桌面 "
+                android:textColor="@color/text_color_custom"
+                android:textSize="16sp" />
+
+            <LinearLayout
+                android:id="@+id/ll_info"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_alignParentRight="true"
+                android:gravity="right"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/tv_user"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text=" 部门用户 "
+                    android:textColor="@color/text_color_custom"
+                    android:textSize="16sp" />
+
+                <TextView
+                    android:id="@+id/tv_deivename"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="device-name"
+                    android:textColor="@color/text_color_custom"
+                    android:textSize="16sp" />
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/tv_ip"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:paddingTop="1dp"
+                        android:paddingRight="3dp"
+                        android:paddingBottom="1dp"
+                        android:text="123456"
+                        android:textColor="@color/text_color_custom"
+                        android:textSize="16sp" />
+
+                    <ImageView
+                        android:id="@+id/iv_ip0"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:src="@drawable/icon_ip1" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/tv_mac"
+                        android:layout_width="wrap_content"
+                        android:layout_height="match_parent"
+                        android:text="AA:BB:CC:DD:EE"
+                        android:textColor="@color/text_color_custom"
+                        android:textSize="16sp" />
+
+                    <TextView
+                        android:id="@+id/tv_mac0"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginLeft="4dp"
+                        android:background="@drawable/bg_white_circle1"
+                        android:paddingLeft="4dp"
+                        android:paddingRight="4dp"
+                        android:text="MAC"
+                        android:textColor="@color/text_color_custom"
+                        android:textSize="16sp" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/tv_sn"
+                        android:layout_width="wrap_content"
+                        android:layout_height="match_parent"
+                        android:text=" 点击查看 "
+                        android:textColor="@color/text_color_custom"
+                        android:textSize="16sp" />
+
+                    <TextView
+                        android:id="@+id/tv_sn0"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginLeft="4dp"
+                        android:background="@drawable/bg_white_circle1"
+                        android:paddingLeft="4dp"
+                        android:paddingRight="4dp"
+                        android:text="SN"
+                        android:textColor="@color/text_color_custom"
+                        android:textSize="16sp" />
+                </LinearLayout>
+            </LinearLayout>
+        </RelativeLayout>
+
+        <ListView
+            android:id="@+id/lv_field_list"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="left"
+            android:orientation="vertical"
+            android:padding="0dp"
+            tools:listitem="123" />
+
+        <TextView
+            android:id="@+id/tv_custom_info"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:scrollbars="vertical"
+            android:singleLine="false"
+            android:text="自定义提示信息"
+            android:textColor="@color/text_color_custom"
+            android:textSize="16sp" />
+    </LinearLayout>
+
+
+    <GridView
+        android:id="@+id/grid_view"
+        android:layout_width="match_parent"
+
+        android:layout_height="match_parent"
+        android:layout_below="@+id/ly_analogClock"
+        android:layout_alignParentBottom="true"
+        android:numColumns="4"
+        android:overScrollMode="never"
+        android:scrollbars="none" />
+</RelativeLayout>

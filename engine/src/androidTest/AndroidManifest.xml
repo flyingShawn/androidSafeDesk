@@ -1,0 +1,13 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="com.grampus.hualauncherkai.island.permission.FREEZE_PACKAGE" />
+    <uses-permission android:name="com.grampus.hualauncherkai.island.permission.LAUNCH_PACKAGE" />
+    <application>
+        <activity android:name="com.grampus.hualauncherkai.island.api.ApiActivityTest$DummyActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <provider android:authorities="${applicationId}.AIP" android:name="com.grampus.hualauncherkai.island.provisioning.AutoIncrementalProvision" android:enabled="false"/>
+    </application>
+</manifest>

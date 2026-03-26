@@ -1,0 +1,22 @@
+<project version="4">
+  <component name="DesignSurface">
+    <option name="filePathToZoomLevelMap">
+      <map>
+        <entry key="..\:/code/repository/safedesk/android-code/HualauncherKai/app/src/main/res/layout/activity_app_white_list.xml" value="0.18489583333333334" />
+        <entry key="..\:/code/repository/safedesk/android-code/HualauncherKai/app/src/main/res/layout/activity_setting.xml" value="0.2980072463768116" />
+        <entry key="..\:/code/repository/safedesk/android-code/HualauncherKai/app/src/main/res/layout/activity_setting_login.xml" value="0.2980072463768116" />
+        <entry key="..\:/code/repository/safedesk/android-code/HualauncherKai/app/src/main/res/layout/android_app.xml" value="0.2980072463768116" />
+        <entry key="..\:/code/repository/safedesk/android-code/HualauncherKai/app/src/main/res/layout/forbid_usb_window.xml" value="0.21240942028985507" />
+        <entry key="..\:/code/repository/safedesk/android-code/HualauncherKai/app/src/main/res/layout/gridview.xml" value="0.21603260869565216" />
+        <entry key="..\:/code/repository/safedesk/android-code/HualauncherKai/app/src/main/res/layout/overlay_watermark.xml" value="0.21240942028985507" />
+      </map>
+    </option>
+  </component>
+  <component name="ExternalStorageConfigurationManager" enabled="true" />
+  <component name="ProjectRootManager" version="2" languageLevel="JDK_17" default="true" project-jdk-name="ms-17" project-jdk-type="JavaSDK">
+    <output url="file://$PROJECT_DIR$/build/classes" />
+  </component>
+  <component name="ProjectType">
+    <option name="id" value="Android" />
+  </component>
+</project>

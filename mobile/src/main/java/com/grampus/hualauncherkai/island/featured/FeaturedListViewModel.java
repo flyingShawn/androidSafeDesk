@@ -1,0 +1,156 @@
+package com.grampus.hualauncherkai.island.featured;
+
+import static android.os.UserManager.DISALLOW_DEBUGGING_FEATURES;
+import static androidx.lifecycle.Transformations.map;
+import static androidx.recyclerview.widget.ItemTouchHelper.END;
+import static androidx.recyclerview.widget.ItemTouchHelper.START;
+
+import android.app.Application;
+import android.content.Context;
+import android.os.Handler;
+import android.provider.Settings;
+
+import androidx.annotation.DrawableRes;
+import androidx.annotation.StringRes;
+import androidx.fragment.app.FragmentActivity;
+import androidx.lifecycle.AndroidViewModel;
+import androidx.lifecycle.Lifecycle;
+import androidx.lifecycle.LiveData;
+import androidx.recyclerview.widget.ItemTouchHelper;
+import androidx.recyclerview.widget.RecyclerView;
+
+import com.grampus.hualauncherkai.android.base.Scopes;
+import com.grampus.hualauncherkai.android.databinding.ObservableSortedList;
+import com.grampus.hualauncherkai.android.databinding.recyclerview.BindingRecyclerViewAdapter;
+import com.grampus.hualauncherkai.android.databinding.recyclerview.ItemBinder;
+import com.grampus.hualauncherkai.android.util.Apps;
+import com.grampus.hualauncherkai.androidx.lifecycle.NonNullMutableLiveData;
+import com.grampus.hualauncherkai.island.adb.AdbSecure;
+import com.grampus.hualauncherkai.island.analytics.Analytics;
+import com.grampus.hualauncherkai.island.controller.IslandAppClones;
+import com.grampus.hualauncherkai.island.data.IslandAppInfo;
+import com.grampus.hualauncherkai.island.data.IslandAppListProvider;
+import com.grampus.hualauncherkai.island.data.LiveUserRestriction;
+import com.grampus.hualauncherkai.island.mobile.BR;
+import com.grampus.hualauncherkai.island.mobile.R;
+import com.grampus.hualauncherkai.island.mobile.databinding.FeaturedEntryBinding;
+import com.grampus.hualauncherkai.island.settings.IslandSettingsFragment;
+import com.grampus.hualauncherkai.island.settings.SettingsActivity;
+import com.grampus.hualauncherkai.island.util.DevicePolicies;
+import com.grampus.hualauncherkai.island.util.Users;
+
+import java.util.Objects;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Consumer;
+
+import javax.annotation.ParametersAreNonnullByDefault;
+
+/**
+ * View-model for featured list
+ *
+ * Created by Oasis on 2018/5/18.
+ */
+@ParametersAreNonnullByDefault
+public class FeaturedListViewModel extends AndroidViewModel {
+
+	private static final String SCOPE_TAG_PREFIX_FEATURED = "featured_";
+	private static final String PACKAGE_ICEBOX = "com.catchingnow.icebox";
+	private static final boolean SHOW_ALL = false;		// For debugging purpose
+
+	public NonNullMutableLiveData<Boolean> visible = new NonNullMutableLiveData<>(Boolean.FALSE);
+	public final ObservableSortedList<FeaturedViewModel> features = new ObservableSortedList<>(FeaturedViewModel.class);
+
+	public final ItemBinder<FeaturedViewModel> item_binder = (container, model, binding) -> binding.setVariable(BR.vm, model);
+
+	public final ItemTouchHelper item_touch_helper = new ItemTouchHelper(new ItemTouchHelper.SimpleCallback(0, START | END) {
+
+		@Override public void onSwiped(final RecyclerView.ViewHolder holder, final int direction) {
+			final FeaturedViewModel vm = ((FeaturedEntryBinding) ((BindingRecyclerViewAdapter.ViewHolder) holder).binding).getVm();
+			final int index = features.indexOf(vm);
+			final boolean mark_read = direction != START || ! vm.dismissed.getValue();		// Left-swipe to mark-unread for already read entry
+			vm.dismissed.setValue(mark_read);
+			features.updateItemAt(index, vm);
+			final Scopes.Scope app_scope = Scopes.app(holder.itemView.getContext());
+			final String scope_tag = SCOPE_TAG_PREFIX_FEATURED + vm.tag;
+			if (mark_read) app_scope.markOnly(scope_tag);
+			else app_scope.unmark(scope_tag);
+		}
+
+		@Override public boolean onMove(final RecyclerView view, final RecyclerView.ViewHolder vh, final RecyclerView.ViewHolder vht) { return false; }
+	});
+
+	public void update(final FragmentActivity activity) {
+		final Application app = getApplication();
+		final DevicePolicies policies = new DevicePolicies(activity);
+		final boolean is_mainland_owner = policies.isProfileOrDeviceOwnerOnCallingUser(), has_profile = Users.hasProfile();
+		features.beginBatchedUpdates();
+		features.clear();
+
+		final boolean dev_enabled = "1".equals(Settings.Global.getString(app.getContentResolver(), Settings.Global.DEVELOPMENT_SETTINGS_ENABLED));
+		final LiveUserRestriction adb_secure = ! is_mainland_owner && ! has_profile ? null
+				: new LiveUserRestriction(app, DISALLOW_DEBUGGING_FEATURES, is_mainland_owner ? Users.getParentProfile() : Users.profile);
+		if (adb_secure != null && (SHOW_ALL || dev_enabled || adb_secure.query(activity))) {	// ADB is disabled so long as ADB secure is enabled.
+			addFeatureRaw(app, "adb_secure", is_mainland_owner ? R.string.featured_adb_secure_title : R.string.featured_adb_secure_island_title,
+					R.string.featured_adb_secure_description,0, map(adb_secure, enabled -> enabled ? R.string.action_disable : R.string.action_enable),
+					vm -> AdbSecure.toggleAdbSecure(activity, Objects.equals(vm.button.getValue(), R.string.action_enable), false));
+		}
+
+		if (SHOW_ALL || ! is_mainland_owner)
+			addFeature(app, "managed_mainland", R.string.featured_managed_mainland_title, R.string.featured_managed_mainland_description, 0,
+					R.string.featured_button_setup, c -> SettingsActivity.startWithPreference(activity, IslandSettingsFragment.class));
+
+		addFeaturedApp(R.string.featured_greenify_title, R.string.featured_greenify_description, R.drawable.ic_launcher_greenify, "com.grampus.hualauncherkai.greenify");
+
+		if (! addFeaturedApp(R.string.featured_icebox_title, R.string.featured_icebox_description, R.drawable.ic_launcher_icebox, PACKAGE_ICEBOX)
+				&& Users.hasProfile() && IslandAppListProvider.getInstance(activity).get(PACKAGE_ICEBOX, Users.profile) == null) {
+			new Handler().postDelayed(() -> {	// Dirty workaround due to IslandAppListProvider updated after onResume()
+				if (activity.getLifecycle().getCurrentState().isAtLeast(Lifecycle.State.RESUMED)
+						&& IslandAppListProvider.getInstance(activity).get(PACKAGE_ICEBOX, Users.profile) != null)
+					update(activity);
+			}, 1_000);
+			final IslandAppInfo icebox_in_mainland = IslandAppListProvider.getInstance(activity).get(PACKAGE_ICEBOX, Users.getParentProfile());
+			if (icebox_in_mainland != null) addFeature(app, "icebox", R.string.featured_icebox_title, R.string.featured_icebox_description,
+					R.drawable.ic_launcher_icebox, R.string.action_clone,
+					c -> new IslandAppClones(activity, this, icebox_in_mainland).request(false));
+		}
+
+		addFeaturedApp(R.string.featured_appops_title, R.string.featured_appops_description, R.drawable.ic_launcher_appops,
+				"rikka.appops", "rikka.appops.pro");
+
+		features.endBatchedUpdates();
+	}
+
+	private boolean addFeaturedApp(final @StringRes int title, final @StringRes int description, final @DrawableRes int icon, final String... pkgs) {
+		if (! SHOW_ALL) for (final String pkg : pkgs) if (mApps.isInstalledInCurrentUser(pkg)) return false;
+		final String pkg = pkgs[0];
+		addFeature(getApplication(), pkg, title, description, icon, R.string.action_install, c -> showInMarket(c, pkg));
+		return true;
+	}
+
+	private static void showInMarket(final Context context, final String pkg) {
+		Analytics.$().event("featured_install").with(Analytics.Param.ITEM_ID, pkg).send();
+		Apps.of(context).showInMarket(pkg, "island", "featured");
+	}
+
+	private void addFeature(final Application app, final String tag, final @StringRes int title, final @StringRes int description,
+							final @DrawableRes int icon, final @StringRes int button, final Consumer<Context> function) {
+		addFeatureRaw(app, tag, title, description, icon, button, vm -> function.accept(vm.getApplication()));
+	}
+
+	private void addFeatureRaw(final Application app, final String tag, final @StringRes int title, final @StringRes int description,
+							   final @DrawableRes int icon, final @StringRes int button, final Consumer<FeaturedViewModel> function) {
+		addFeatureRaw(app, tag, title, description, icon, new NonNullMutableLiveData<>(button), function);
+	}
+
+	private void addFeatureRaw(final Application app, final String tag, final @StringRes int title, final @StringRes int description,
+							   final @DrawableRes int icon, final LiveData<Integer> button, final Consumer<FeaturedViewModel> function) {
+		features.add(new FeaturedViewModel(app, sOrderGenerator.incrementAndGet(), tag, app.getString(title), app.getText(description),
+				icon != 0 ? app.getDrawable(icon) : null, button, function, Scopes.app(app).isMarked(SCOPE_TAG_PREFIX_FEATURED + tag)));
+	}
+
+	public FeaturedListViewModel(final Application app) { super(app); mApps = Apps.of(app); }
+
+	private final Apps mApps;
+
+	private static final AtomicInteger sOrderGenerator = new AtomicInteger();
+}

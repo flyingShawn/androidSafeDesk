@@ -1,0 +1,2 @@
+-keep interface * extends com.grampus.hualauncherkai.hack.Hack$Mirror { *; }
+-keepattributes InnerClasses,Signature,*Annotation*

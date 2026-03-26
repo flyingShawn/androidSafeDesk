@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:gravity="center"
+    android:background="@mipmap/bg_lockscreen"
+    >
+
+    <ImageView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:src="@mipmap/logo1"
+        android:layout_margin="20dp" />
+    <View
+        android:layout_width="170dp"
+        android:layout_height="1dp"
+        android:background="@color/white"/>
+
+    <ImageView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:src="@mipmap/ic_lock"
+        android:layout_margin="30dp" />
+
+    <EditText
+        android:background="@drawable/shape_edit"
+        android:id="@+id/et_usrname"
+        android:layout_width="280dp"
+        android:layout_height="50dp"
+        android:textAlignment="center"
+        android:hint="用户"
+        android:textSize="18sp"
+        android:layout_margin="20dp"
+        android:alpha="0.6"
+        android:singleLine="true"
+        />
+
+    <EditText
+        android:background="@drawable/shape_edit"
+        android:id="@+id/et_passord"
+        android:layout_width="280dp"
+        android:layout_height="50dp"
+        android:textAlignment="center"
+        android:hint="密码"
+
+        android:textSize="18sp"
+        android:layout_margin="20dp"
+        android:alpha="0.6"
+        android:singleLine="true"
+        />
+
+    <Button
+        android:background="@drawable/shape_button_blue"
+        android:id="@+id/btn_unlock"
+        android:layout_width="280dp"
+        android:layout_height="50dp"
+        android:layout_margin="20dp"
+        android:text="立即解锁"
+        android:textColor="@color/white"/>
+
+    <View
+        android:layout_width="0dp"
+        android:layout_height="62dp"/>
+
+
+</LinearLayout>

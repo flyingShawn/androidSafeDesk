@@ -1,0 +1,83 @@
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    tools:context="com.grampus.hualauncherkai.island.settings.SettingsActivity">
+
+    <Preference
+        android:key="@string/key_version"
+        android:title="@string/pref_about_version_title"
+        tools:summary="1.0 beta 1" />
+
+<!--    <Preference-->
+<!--        android:summary="@string/pref_about_open_source_summary"-->
+<!--        android:title="@string/pref_about_open_source_title"-->
+<!--        android:visible="false">-->
+<!--        <intent-->
+<!--            android:action="android.intent.action.VIEW"-->
+<!--            android:data="https://github.com/grampus.hualauncherkai/island" />-->
+<!--    </Preference>-->
+
+    <Preference
+        android:key="@string/key_beta"
+        android:summary="@string/pref_about_beta_github_summary"
+        android:title="@string/pref_about_beta"
+        android:visible="false">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="https://github.com/grampus.hualauncherkai/island" />
+    </Preference>
+
+<!--    <PreferenceScreen android:title="@string/pref_about_licenses_title" android:visible="false">-->
+<!--        <PreferenceCategory android:title="@string/pref_about_licenses_title">-->
+<!--            <PreferenceScreen-->
+<!--                android:summary="Apache License, Version 2.0"-->
+<!--                android:title="Android Open Source Project">-->
+<!--                <intent-->
+<!--                    android:action="android.intent.action.VIEW"-->
+<!--                    android:data="https://source.android.com/" />-->
+<!--            </PreferenceScreen>-->
+<!--            <PreferenceScreen-->
+<!--                android:summary="Apache License, Version 2.0"-->
+<!--                android:title="Deagle Library">-->
+<!--                <intent-->
+<!--                    android:action="android.intent.action.VIEW"-->
+<!--                    android:data="https://github.com/grampus.hualauncherkai/deagle" />-->
+<!--            </PreferenceScreen>-->
+<!--            <PreferenceScreen-->
+<!--                android:summary="GNU General Public License, version 2, with the Classpath Exception"-->
+<!--                android:title="Stream Support">-->
+<!--                <intent-->
+<!--                    android:action="android.intent.action.VIEW"-->
+<!--                    android:data="https://github.com/streamsupport/streamsupport" />-->
+<!--            </PreferenceScreen>-->
+<!--            <PreferenceScreen-->
+<!--                android:summary="Apache License, Version 2.0"-->
+<!--                android:title="Guava">-->
+<!--                <intent-->
+<!--                    android:action="android.intent.action.VIEW"-->
+<!--                    android:data="https://github.com/google/guava" />-->
+<!--            </PreferenceScreen>-->
+<!--            <PreferenceScreen-->
+<!--                android:summary="Apache License, Version 2.0"-->
+<!--                android:title="libsuperuser">-->
+<!--                <intent-->
+<!--                    android:action="android.intent.action.VIEW"-->
+<!--                    android:data="https://github.com/Chainfire/libsuperuser" />-->
+<!--            </PreferenceScreen>-->
+<!--            <PreferenceScreen-->
+<!--                android:summary="Apache License, Version 2.0"-->
+<!--                android:title="Material Tap Target Prompt">-->
+<!--                <intent-->
+<!--                    android:action="android.intent.action.VIEW"-->
+<!--                    android:data="https://github.com/sjwall/MaterialTapTargetPrompt" />-->
+<!--            </PreferenceScreen>-->
+<!--            <PreferenceScreen-->
+<!--                android:summary="BSD License 2.0"-->
+<!--                android:title="APKParser">-->
+<!--                <intent-->
+<!--                    android:action="android.intent.action.VIEW"-->
+<!--                    android:data="https://github.com/jaredrummler/APKParser" />-->
+<!--            </PreferenceScreen>-->
+<!--        </PreferenceCategory>-->
+<!--    </PreferenceScreen>-->
+
+</PreferenceScreen>

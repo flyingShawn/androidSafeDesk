@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:minHeight="?attr/listPreferredItemHeight">
+
+    <TextView
+        android:id="@+id/tv_wifi_name"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:text="Wi-Fi 名称"
+        android:textSize="18dp"
+        android:textColor="@android:color/black"
+        android:layout_gravity="center_vertical" />
+    <ImageView
+        android:id="@+id/ic_wifi_icon"
+        android:layout_width="20dp"
+        android:layout_height="20dp"
+        android:src="@drawable/ic_wifi_signal_3"
+        android:layout_gravity="center_vertical"
+        android:contentDescription="123" />
+
+</LinearLayout>

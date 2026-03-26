@@ -1,0 +1,22 @@
+{
+  "isUse": false,
+  "isCtrlBlueTooth": false,
+  "isCtrlCamera": false,
+  "isCtrlUSB": false,
+  "isCtrlMobileNet": false,
+  "forbitWifi": false,
+  "protectSetting": false,
+  "autoStartAppName": "",
+  "showSN": false,
+  "customInfo": "",
+  "customColor": "",
+  "customTextSize": "",
+  "showIP": false,
+  "showMAC": false,
+  "showUser": false,
+  "userInfo": "",
+  "showFlash": false,
+  "showWiFiSet": false,
+  "whiteApp": [
+  ]
+}

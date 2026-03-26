@@ -1,0 +1,4 @@
+rootProject.name='HualauncherKai'
+include ':app'
+include ':mobile',':shared','engine','installer','watcher'
+include ':deagle'; project(':deagle').projectDir = new File(settingsDir, './deagle/library')

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+<!--<item android:state_pressed="true">-->
+<item android:state_pressed="true">
+    <shape android:shape="rectangle">
+        <!-- 定义按下状态的背景 -->
+        <solid android:color="#FFC0C0C0"/> <!-- 浅红色背景 -->
+        <corners android:radius="4dp"/> <!-- 圆角 -->
+        <padding android:left="8dp" android:top="8dp" android:right="8dp" android:bottom="8dp"/>
+    </shape>
+</item>
+<item>
+    <color android:color="@android:color/transparent"/>
+</item>
+</selector>
+
