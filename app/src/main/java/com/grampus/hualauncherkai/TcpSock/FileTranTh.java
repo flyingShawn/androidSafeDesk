@@ -25,7 +25,7 @@ public class FileTranTh  extends Thread{
 
     public enum FileOpera
     {
-        DOWNLOAD, UPFILE, CREATE,DELETE;
+        DOWNLOAD, UPFILE, CREATE, DELETE, DOWNFROMSERVER;
     }
 
     public FileTranTh(String serverIp, String fileName1, String fileName2) {
@@ -48,6 +48,9 @@ public class FileTranTh  extends Thread{
                 break;
             case DELETE:
                 deleteFile();
+                break;
+            case DOWNFROMSERVER:
+                downFileFromServer();
                 break;
             default:
                 break;
@@ -85,7 +88,6 @@ public class FileTranTh  extends Thread{
        // ToastUtil.log("sendFiletoManager======parts数量应该多余了一个:" + parts.length);
         //管理机已经改了，不放心可以把fileName2中所有的 \\替换成/
         int nFileCount = parts.length;
-
 
         for (int i = 0; i < parts.length; i++) {
             String filePath = parts[i];
@@ -136,4 +138,29 @@ public class FileTranTh  extends Thread{
             ToastUtil.log("!!!!!!!!!!!!!!!!!!!!---ok" );
         }
     }
+
+
+    /**
+     * 使用6678端口下载服务器上的壁纸、apk新版本、应用商店软件
+     */
+    public void downFileFromServer(){
+        FileTranObj fileTranObj = new FileTranObj();
+        ToastUtil.errlog("FileTranTh downFileFromServer 2");
+        if (!fileTranObj.initConnect(serverIp, EMMApp.CLIENT_UPLOADFILE_PORT)){
+            ToastUtil.errlog("FileTranTh downFileFromServer initConnect error");
+            return;
+        }
+
+        //将ini文件统一下载到私有目录吧  downFile(fileName1,fileName2))
+//        String manageDownPath = FileExplorer.getInstance().getManageDownPath();
+        if(!fileTranObj.downFile(fileName1,fileName2)){
+            ToastUtil.errlog("FileTranTh downFileFromServer error 2");
+        }
+        fileTranObj.recvFile();
+        ToastUtil.errlog("FileTranTh downFileFromServer recvFile end " );
+
+        fileTranObj.close();
+        // fileTranObj.readLines(fileTranObj.fileName); //下载的配置文件内容
+    }
+
 }

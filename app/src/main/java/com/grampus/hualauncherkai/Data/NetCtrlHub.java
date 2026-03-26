@@ -25,7 +25,6 @@ import android.os.Build;
 import android.os.Handler;
 import android.os.Message;
 import android.os.SystemClock;
-import android.os.UserManager;
 import android.util.Log;
 
 import androidx.annotation.RequiresApi;
@@ -36,6 +35,7 @@ import com.grampus.hualauncherkai.FloatWindow.EMMFloatWindowService;
 import com.grampus.hualauncherkai.Receiver.TimerReceiver;
 import com.grampus.hualauncherkai.Receiver.WifiHub;
 import com.grampus.hualauncherkai.TcpSock.CLogonSock;
+import com.grampus.hualauncherkai.TcpSock.FileTranTh;
 import com.grampus.hualauncherkai.Tools.DeviceReceiver;
 import com.grampus.hualauncherkai.Tools.FileExplorer;
 import com.grampus.hualauncherkai.Tools.HttpRequest;
@@ -55,28 +55,26 @@ import com.grampus.hualauncherkai.util.DeviceInfoUtil;
 import com.grampus.hualauncherkai.util.FileManagerUtil;
 import com.grampus.hualauncherkai.util.HttpDownloaderThread;
 import com.grampus.hualauncherkai.util.NotificationUtil;
+import com.grampus.hualauncherkai.util.SandBoxPolicyReflect;
 import com.grampus.hualauncherkai.util.ScreenUtils;
 import com.grampus.hualauncherkai.util.StringUtil;
 import com.grampus.hualauncherkai.util.ToastUtil;
 import com.grampus.hualauncherkai.util.ZipUtils;
-import com.grampus.hualauncherkai.util.SandBoxPolicyReflect;
 
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.io.File;
-import java.io.IOException;
-import java.io.FileOutputStream;
 import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.IOException;
 import java.io.InputStream;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.net.Socket;
-import java.util.Arrays;
-import java.util.Calendar;
-import java.util.List;
 import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Created by Grampus on 2017/5/10.
@@ -161,7 +159,7 @@ public class NetCtrlHub {
     /**
      * @author fsy
      * @date 2023/3/28 14:30
-     * @description 无进度条下载，后台下载
+     * @description 无进度条下载，后台下载    壁纸下载
      */
     public void downFileInvisible(Activity activity, String fileName,String fileMd5) {
         try {
@@ -171,49 +169,55 @@ public class NetCtrlHub {
                 ToastUtil.log("锁屏时不下载安装");
                 return;
             }
+
+
+            if (FileManagerUtil.hasSdcard() == false) {
+                return;
+            }
             String ServerIP = NetCtrlHub.get().getServiceAd();
-            String urlStr = "http://" + ServerIP + "/teldown/encrypttemp/EMM-Wallpaper/" + fileName;
+            String serverFilePath = "/teldown/encrypttemp/EMM-Wallpaper/" + fileName;
+            String urlStr = "http://" + ServerIP + serverFilePath;
             ToastUtil.log( "downFileInvisible---url:" + urlStr);
 
-            if (FileManagerUtil.hasSdcard()) {
-/*
-                File fileDir = activity.getExternalFilesDir("wallpaper");
-                if(fileDir == null)
-                    return;
-                if (!fileDir.exists()) {
-                    fileDir.mkdirs();
+            String szDirPath = FileExplorer.getInstance().getWallpaperDir();
+
+            //add by fsy 2026.3.26 tcp 下载
+            ToastUtil.errlog("Wallpaper szDirPath:" +szDirPath + "  isTcpPolicy:" + EMMApp.mApp.isTcpPolicy);
+            if(EMMApp.mApp.isTcpPolicy)
+            {
+                FileTranTh fileTranTh = new FileTranTh(ServerIP, serverFilePath, szDirPath);
+                fileTranTh.setOpera(FileTranTh.FileOpera.DOWNFROMSERVER);
+                fileTranTh.start();
+                return;
+            }
+
+
+
+
+
+            String fullFileName = szDirPath + "/" + fileName;
+            ToastUtil.showLog("Wallpaper 文件名: " + fileName);
+
+            String info = fileName + "|" + fileMd5;
+            HttpDownloaderThread httpDownloader = new HttpDownloaderThread(urlStr, fullFileName, null, new DownloadCallback() {
+                @Override
+                public void onSuccess() {
+                    NetDataHub.get().setWallpaperInfo(info);
+                    handler.sendEmptyMessage(MainActivity.MSG_SET_DEFAULT_DESKTOP);
+                    DownloadCallback.super.onSuccess();
                 }
-                String szDirPath = fileDir.getPath();// +"/wallpaper";
-                */
+            });
 
-                String szDirPath = FileExplorer.getInstance().getWallpaperDir();
-                ToastUtil.errlog("Wallpaper szDirPath:" +szDirPath);
+            httpDownloader.setDownPicInfo(info);
+            httpDownloader.start(); //如果正在下载，再次点击会弹出进度条
 
-            //    FileManagerUtil.deleteFolderFile(szDirPath, false);
-
-                String fullFileName = szDirPath + "/" + fileName;
-                ToastUtil.showLog("Wallpaper 文件名: " + fileName);
-
-                String info = fileName + "|" + fileMd5;
-                HttpDownloaderThread httpDownloader = new HttpDownloaderThread(urlStr, fullFileName, null, new DownloadCallback() {
-                    @Override
-                    public void onSuccess() {
-                        NetDataHub.get().setWallpaperInfo(info);
-                        handler.sendEmptyMessage(MainActivity.MSG_SET_DEFAULT_DESKTOP);
-                        DownloadCallback.super.onSuccess();
-                    }
-                });
-
-                httpDownloader.setDownPicInfo(info);
-                httpDownloader.start(); //如果正在下载，再次点击会弹出进度条
-
-                ToastUtil.log(  "downFileInvisible--------4");
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR2) {
-                    if (EMMAccessibilityService.isStart()) {
-                        EMMAccessibilityService.getInstance().isUpdateApk = true;
-                    }
+            ToastUtil.log(  "downFileInvisible--------4");
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR2) {
+                if (EMMAccessibilityService.isStart()) {
+                    EMMAccessibilityService.getInstance().isUpdateApk = true;
                 }
             }
+
 
         } catch (Exception e) {
             NetDataHub.get().addLog("downFileInvisible-----error:" + e);

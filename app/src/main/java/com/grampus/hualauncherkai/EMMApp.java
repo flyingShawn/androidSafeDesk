@@ -6,7 +6,6 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.net.Uri;
-import android.os.Build;
 import android.widget.Toast;
 
 import com.grampus.hualauncherkai.UI.MainActivity;
@@ -41,6 +40,7 @@ public class EMMApp extends Application {
     public static final int LOGON_PORT = 16671;
     public static final int LOGON_PORT_OLD = 6671;
     public static final int REMOTE_PORT = 6674;
+    public static final int CLIENT_UPLOADFILE_PORT = 6678;  //通用跟服务器上传下载数据端口
     public static final int RUN_MANAGE_FILESYSTEM_PORT = 6684;  //运维管理-文件系统端口
     public static final int SWITCH_TRANSFER_LISTEN_PORT	= 6687; //通用服务器中转数据包端口
 

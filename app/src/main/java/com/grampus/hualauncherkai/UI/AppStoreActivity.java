@@ -336,6 +336,7 @@ public class AppStoreActivity extends BaseActivity
     /**
      * add by fsy 2021.12.24 新的下载方式
      * 创建HttpDownloaderThread线程，一个下载链接对应一个线程及一个进度框，再次点击会重复显示进度条进度
+     * 这里改tcp最麻烦
      * @param urlStr
      * @param aItems
      */
